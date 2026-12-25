@@ -1,0 +1,61 @@
+name: hud
+title: "HUD: U.S. Affordable Housing"
+description: >
+  The public housing buildings and the properties with low-income housing tax credits in the United States, from the
+  Department of Housing and Urban Development.
+version: 0.0.1
+logo:
+  light_theme: logo/light.svg
+  dark_theme: logo/dark.svg
+  monochrome: logo/monochrome.svg
+
+functions:
+  - name: hud_lihtc
+    kind: table
+    description: "Properties with low-income housing tax credits."
+    parameters:
+      - name: bbox
+        type: varchar
+      - name: where
+        type: varchar
+        optional: true
+      - name: max_allowable_offset
+        type: double
+        optional: true
+      - name: page_size
+        type: bigint
+        optional: true
+
+  - name: hud_public_housing
+    kind: table
+    description: "Public housing buildings."
+    parameters:
+      - name: bbox
+        type: varchar
+      - name: where
+        type: varchar
+        optional: true
+      - name: max_allowable_offset
+        type: double
+        optional: true
+      - name: page_size
+        type: bigint
+        optional: true
+
+examples:
+  - title: "Properties with low-income housing tax credits"
+    description: The first 10 rows in a bounding box.
+    function: hud_lihtc
+    statements:
+      - |
+        SELECT *
+        FROM hud_lihtc('-95.6,29.6,-95.2,29.9')
+        LIMIT 10
+  - title: "Public housing buildings"
+    description: The first 10 rows in a bounding box.
+    function: hud_public_housing
+    statements:
+      - |
+        SELECT *
+        FROM hud_public_housing('-95.6,29.6,-95.2,29.9')
+        LIMIT 10
