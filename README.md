@@ -13,7 +13,7 @@ low-income housing tax credits in the United States, from the Department of Hous
 [More](docs/hud.md).
 
 ```sql
-SELECT * FROM hud_lihtc('-95.6,29.6,-95.2,29.9') LIMIT 10
+SELECT * FROM hud_lihtc(ARRAY[-95.6, 29.6, -95.2, 29.9]) LIMIT 10
 ```
 
 ```sh

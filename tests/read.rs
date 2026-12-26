@@ -2,11 +2,11 @@
 //! the first two features of a query, with shortened geometries.
 
 use std::cell::RefCell;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 use dbdcx::arrow_array::cast::AsArray;
-use dbdcx::arrow_array::types::Int64Type;
-use dbdcx::arrow_array::{Array, RecordBatch};
+use dbdcx::arrow_array::types::{Float64Type, Int64Type};
+use dbdcx::arrow_array::{Array, ListArray, RecordBatch};
 use dbdcx::arrow_schema::DataType;
 use dbdcx_driver::{Argument, Call, Extension, Host, HttpRequest, HttpResponse, Kind, Output, Result};
 
@@ -50,8 +50,11 @@ fn file(name: &str) -> Vec<u8> {
     std::fs::read(format!("tests/answers/{name}")).unwrap()
 }
 
-fn text(text: &str) -> Argument {
-    Argument::Text(text.into())
+fn bbox(numbers: &[f64]) -> Argument {
+    let numbers = numbers.iter().copied().map(Some);
+    Argument::Constant(Arc::new(ListArray::from_iter_primitive::<Float64Type, _, _>([Some(
+        numbers,
+    )])))
 }
 
 fn run(function: &str, arguments: impl Into<Vec<Argument>>, host: &dyn Host) -> Result<Output> {
@@ -108,7 +111,7 @@ fn reads(function: &str, arguments: impl Into<Vec<Argument>>, url: &str, answer:
 fn reads_hud_lihtc() {
     reads(
         "hud_lihtc",
-        [text("-95.6,29.6,-95.2,29.9")],
+        [bbox(&[-95.6, 29.6, -95.2, 29.9])],
         "https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/LIHTC/FeatureServer/0/query",
         "hud_lihtc.json",
         &[
@@ -123,7 +126,7 @@ fn reads_hud_lihtc() {
 fn reads_hud_public_housing() {
     reads(
         "hud_public_housing",
-        [text("-95.6,29.6,-95.2,29.9")],
+        [bbox(&[-95.6, 29.6, -95.2, 29.9])],
         "https://services.arcgis.com/VTyQ9soqVukalItT/ArcGIS/rest/services/Public_Housing_Buildings/FeatureServer/0/query",
         "hud_public_housing.json",
         &[
@@ -146,7 +149,14 @@ fn offset(url: &str) -> u64 {
 
 #[test]
 fn reads_pages_until_one_is_not_full() {
-    let arguments = |size| [text("0,0,1,1"), Argument::Null, Argument::Null, Argument::Integer(size)];
+    let arguments = |size| {
+        [
+            bbox(&[0.0, 0.0, 1.0, 1.0]),
+            Argument::Null,
+            Argument::Null,
+            Argument::Integer(size),
+        ]
+    };
     let source = Source::new(|request, _| match offset(&request.url) {
         // Behind the end, the server fails
         offset if offset > 250 => respond(400, "behind the end"),
@@ -177,11 +187,19 @@ fn reads_pages_until_one_is_not_full() {
 #[test]
 fn checks_arguments_without_requests() {
     let source = Source::new(|_, _| panic!("a request"));
-    let bbox = error("hud_lihtc", [text("1,2,3")], &source);
-    assert!(bbox.contains("bbox must be 'west,south,east,north'"), "{bbox}");
+    let message = error("hud_lihtc", [bbox(&[1.0, 2.0, 3.0])], &source);
+    assert!(
+        message.contains("bbox must be ARRAY[west, south, east, north]"),
+        "{message}"
+    );
     let size = error(
         "hud_lihtc",
-        [text("0,0,1,1"), Argument::Null, Argument::Null, Argument::Integer(0)],
+        [
+            bbox(&[0.0, 0.0, 1.0, 1.0]),
+            Argument::Null,
+            Argument::Null,
+            Argument::Integer(0),
+        ],
         &source,
     );
     assert!(size.contains("page_size must be at least 1"), "{size}");
@@ -190,7 +208,7 @@ fn checks_arguments_without_requests() {
 #[test]
 fn errors_with_the_status_200_fail() {
     let source = Source::new(|_, _| respond(200, r#"{"error": {"code": 400, "message": "Cannot perform query"}}"#));
-    let message = error("hud_lihtc", [text("0,0,1,1")], &source);
+    let message = error("hud_lihtc", [bbox(&[0.0, 0.0, 1.0, 1.0])], &source);
     assert!(message.contains("Cannot perform query"), "{message}");
 }
 
@@ -200,12 +218,12 @@ fn retries_when_the_server_fails() {
         0 | 1 => respond(503, "busy"),
         _ => respond(200, file("hud_lihtc.json")),
     });
-    run("hud_lihtc", [text("-95.6,29.6,-95.2,29.9")], &source).unwrap();
+    run("hud_lihtc", [bbox(&[-95.6, 29.6, -95.2, 29.9])], &source).unwrap();
     let source = Source::new(|_, _| respond(503, "busy"));
-    let message = error("hud_lihtc", [text("-95.6,29.6,-95.2,29.9")], &source);
+    let message = error("hud_lihtc", [bbox(&[-95.6, 29.6, -95.2, 29.9])], &source);
     assert!(message.contains("HTTP 503") && message.contains("busy"), "{message}");
     assert_eq!(source.requests.borrow().len(), 3);
     let source = Source::new(|_, _| respond(404, "gone"));
-    assert!(error("hud_lihtc", [text("-95.6,29.6,-95.2,29.9")], &source).contains("HTTP 404"));
+    assert!(error("hud_lihtc", [bbox(&[-95.6, 29.6, -95.2, 29.9])], &source).contains("HTTP 404"));
     assert_eq!(source.requests.borrow().len(), 1);
 }

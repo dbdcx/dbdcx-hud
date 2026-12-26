@@ -27,12 +27,12 @@ The host has to grant the functions the origin `https://services.arcgis.com`. In
 `hud_lihtc(bbox, where => …, max_allowable_offset => …, page_size => …)`: Properties with low-income housing tax credits.
 
 ```sql
-SELECT * FROM hud_lihtc('-95.6,29.6,-95.2,29.9') LIMIT 10
+SELECT * FROM hud_lihtc(ARRAY[-95.6, 29.6, -95.2, 29.9]) LIMIT 10
 ```
 
 | Argument | Type | Default | |
 | --- | --- | --- | --- |
-| `bbox` | varchar | required | west,south,east,north in EPSG:4326 |
+| `bbox` | double[] | required | `ARRAY[west, south, east, north]` in EPSG:4326 |
 | `where` | varchar |  | ArcGIS WHERE clause on the layer's fields (not sent when NULL) |
 | `max_allowable_offset` | double | 0.0001 | simplify geometry by this many degrees (0.0001 is about 10 m); 0 for full detail; at least 0 |
 | `page_size` | bigint | 1000 | features per request (the service's maxRecordCount is 2000); at least 1 |
@@ -167,12 +167,12 @@ SELECT * FROM hud_lihtc('-95.6,29.6,-95.2,29.9') LIMIT 10
 `hud_public_housing(bbox, where => …, max_allowable_offset => …, page_size => …)`: Public housing buildings.
 
 ```sql
-SELECT * FROM hud_public_housing('-95.6,29.6,-95.2,29.9') LIMIT 10
+SELECT * FROM hud_public_housing(ARRAY[-95.6, 29.6, -95.2, 29.9]) LIMIT 10
 ```
 
 | Argument | Type | Default | |
 | --- | --- | --- | --- |
-| `bbox` | varchar | required | west,south,east,north in EPSG:4326 |
+| `bbox` | double[] | required | `ARRAY[west, south, east, north]` in EPSG:4326 |
 | `where` | varchar |  | ArcGIS WHERE clause on the layer's fields (not sent when NULL) |
 | `max_allowable_offset` | double | 0.0001 | simplify geometry by this many degrees (0.0001 is about 10 m); 0 for full detail; at least 0 |
 | `page_size` | bigint | 1000 | features per request (the service's maxRecordCount is 1000); at least 1 |
@@ -189,8 +189,8 @@ SELECT * FROM hud_public_housing('-95.6,29.6,-95.2,29.9') LIMIT 10
 | `BUILDING_TYPE_CODE` | varchar | A code uniquely identifying the type of building structure and includes ES (Elevator Structure), NDS (Non Dwelling Structure), RW, SD, SF, WU and MX (Mixed Type). |
 | `BUILDING_STATUS_TYPE_CODE` | varchar | A code, which uniquely identifies the status of a building entrance. The different building_status_type_codes include (“DDAPRD” – Demo/Dispo Approved "DDDRFT" – Demo/Dispo Draft "DDPROP" – Demo/Dispo Proposed "INAPCP" – Initial Approval Completed "INUPLD" – Initial Upload "RMI" – Removed from Inven… |
 | `NATIONAL_BLDG_ID` | varchar | A unique ID assigned to each building. |
-| `CONSTRUCT_DATE` | bigint | Construction Date of Building |
-| `DOFA_ACTUAL_DT` | bigint | Actual date the physical development reached the Date of Full Availability (DOFA). |
+| `CONSTRUCT_DATE` | timestamp with time zone | Construction Date of Building |
+| `DOFA_ACTUAL_DT` | timestamp with time zone | Actual date the physical development reached the Date of Full Availability (DOFA). |
 | `TOTAL_DWELLING_UNITS` | bigint | summ_total_dwelling_unit_count The total number of all the dwelling units within the HA. |
 | `ACC_UNITS` | bigint | summ_acc_unit_count The total number of all the acc units within the HA. |
 | `TOTAL_OCCUPIED` | bigint | summ_occupied_unit_count The total number of all the occupied units within the HA. |
@@ -314,7 +314,7 @@ SELECT * FROM hud_public_housing('-95.6,29.6,-95.2,29.9') LIMIT 10
 | `BLKGRP_LEVEL` | varchar | 12 character combination of State, county, tract, and block group codes |
 | `RAD_CHAP_INDR` | varchar | Indicates that the RAD application has reached Commitment to enter into a Housing Assistance Payment (CHAP) |
 | `RAD_TYPE` | varchar | Type of RAD conversion - Project Based Vouchers (PBV) or Project-Based Rental Assistance (PBRA) |
-| `LAST_UPDT_DTTM` | bigint | Not Defined in codebook |
+| `LAST_UPDT_DTTM` | timestamp with time zone | Not Defined in codebook |
 | `ANNL_EXPNS_AMNT` | double | Annual Expenditure amount for the current Fiscal year |
 | `ANNL_EXPNS_AMNT_PREV_YR` | double | Annual Expenditure amount for the previous Fiscal year |
 | `PHA_TOTAL_UNITS` | bigint | Number of units under contract for federal subsidy and available for occupancy |

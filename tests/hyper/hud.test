@@ -1,14 +1,14 @@
 # Hyper knows the columns of every function. No row is asked for, so no request is sent
 query N
-SELECT count(*) FROM (SELECT * FROM hud_lihtc('-95.6,29.6,-95.2,29.9') LIMIT 0)
+SELECT count(*) FROM (SELECT * FROM hud_lihtc(ARRAY[-95.6, 29.6, -95.2, 29.9]) LIMIT 0)
 ----
 0
 
 query N
-SELECT count(*) FROM (SELECT * FROM hud_public_housing('-95.6,29.6,-95.2,29.9') LIMIT 0)
+SELECT count(*) FROM (SELECT * FROM hud_public_housing(ARRAY[-95.6, 29.6, -95.2, 29.9]) LIMIT 0)
 ----
 0
 
 # No bbox
-statement error 42P13 user
-SELECT * FROM hud_lihtc('1,2,3')
+statement error 22000 user
+SELECT * FROM hud_lihtc(ARRAY[1, 2, 3])

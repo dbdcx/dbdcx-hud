@@ -15,7 +15,7 @@ functions:
     description: "Properties with low-income housing tax credits."
     parameters:
       - name: bbox
-        type: varchar
+        type: {name: array, element: double}
       - name: where
         type: varchar
         optional: true
@@ -31,7 +31,7 @@ functions:
     description: "Public housing buildings."
     parameters:
       - name: bbox
-        type: varchar
+        type: {name: array, element: double}
       - name: where
         type: varchar
         optional: true
@@ -49,7 +49,7 @@ examples:
     statements:
       - |
         SELECT *
-        FROM hud_lihtc('-95.6,29.6,-95.2,29.9')
+        FROM hud_lihtc(ARRAY[-95.6, 29.6, -95.2, 29.9])
         LIMIT 10
   - title: "Public housing buildings"
     description: The first 10 rows in a bounding box.
@@ -57,5 +57,5 @@ examples:
     statements:
       - |
         SELECT *
-        FROM hud_public_housing('-95.6,29.6,-95.2,29.9')
+        FROM hud_public_housing(ARRAY[-95.6, 29.6, -95.2, 29.9])
         LIMIT 10
