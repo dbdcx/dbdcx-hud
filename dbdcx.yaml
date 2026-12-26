@@ -3,7 +3,7 @@ title: "HUD: U.S. Affordable Housing"
 description: >
   The public housing buildings and the properties with low-income housing tax credits in the United States, from the
   Department of Housing and Urban Development.
-version: 0.0.4
+version: 0.0.5
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
